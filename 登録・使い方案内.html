@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ファミプリ一括保存 - ブックマークレット登録案内</title>
+    <style>
+        :root {
+            --primary: #ff2a6d;
+            --primary-gradient: linear-gradient(135deg, #ff5e98 0%, #ff2a6d 100%);
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #212529;
+            --text-sub: #6c757d;
+            --border: #e9ecef;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #212529;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            font-size: 14.5px;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #343a40;
+        }
+
+        /* ドラッグ＆ドロップボタン */
+        .bookmarklet-btn-wrap {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .bookmarklet-drag-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-gradient);
+            color: #ffffff !important;
+            padding: 14px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 16px rgba(255, 42, 109, 0.35);
+            cursor: move;
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .bookmarklet-drag-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 42, 109, 0.45);
+        }
+
+        .copy-box {
+            position: relative;
+            background: #212529;
+            color: #f8f9fa;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 12px;
+            font-family: monospace;
+            word-break: break-all;
+            max-height: 90px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .copy-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            background: #0d6efd;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #0b5ed7;
+        }
+
+        .copy-btn.copied {
+            background: #198754;
+        }
+
+        /* 手順リスト */
+        .steps {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .steps li {
+            margin-bottom: 12px;
+            font-size: 14.5px;
+        }
+
+        .steps li:last-child {
+            margin-bottom: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            margin-right: 6px;
+        }
+
+        .badge-pc { background: #e7f5ff; color: #1971c2; }
+        .badge-sp { background: #fff4e6; color: #d9480f; }
+
+        /* テストセクション */
+        .test-box {
+            border: 2px dashed #ced4da;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            background: #fafafa;
+        }
+
+        .dummy-gallery {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .dummy-thumb {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            object-fit: cover;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(33, 37, 41, 0.95);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+            opacity: 0;
+            z-index: 999999;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1><span>📸</span> ファミプリ一括保存</h1>
+        <p>アルバム内のサムネイルを高画質URLへ変換して一括ダウンロードするブックマークレットです</p>
+    </div>
+
+    <!-- 1. PCブラウザ（Chrome / Edge 等）での登録 -->
+    <div class="card">
+        <h2><span class="badge badge-pc">PC</span> パソコンでの登録方法（超かんたん）</h2>
+        <p style="font-size: 14px; color: var(--text-sub);">
+            ブラウザのブックマークバーが表示されている状態で、下のピンクのボタンを<strong>ブックマークバーへドラッグ＆ドロップ</strong>してください。
+        </p>
+
+        <div class="bookmarklet-btn-wrap">
+            <a href="javascript:(function()%20%7B%20'use%20strict';%20const%20MODAL_ID%20=%20'famipri-downloader-modal-root';%20const%20existingModal%20=%20document.getElementById(MODAL_ID);%20if%20(existingModal)%20%7B%20existingModal.remove();%20%7D%20const%20foundUrls%20=%20new%20Set();%20document.querySelectorAll('img').forEach(img%20=%3E%20%7B%20%5B'src',%20'data-src',%20'data-original'%5D.forEach(attr%20=%3E%20%7B%20const%20val%20=%20img.getAttribute(attr);%20if%20(val%20&&%20val.includes('MainPuriGetThumb'))%20%7B%20foundUrls.add(val.trim());%20%7D%20%7D);%20%7D);%20document.querySelectorAll('a').forEach(a%20=%3E%20%7B%20const%20href%20=%20a.getAttribute('href');%20if%20(href%20&&%20href.includes('MainPuriGetThumb'))%20%7B%20foundUrls.add(href.trim());%20%7D%20%7D);%20document.querySelectorAll('*').forEach(el%20=%3E%20%7B%20const%20bg%20=%20el.style.backgroundImage;%20if%20(bg%20&&%20bg.includes('MainPuriGetThumb'))%20%7B%20const%20match%20=%20bg.match(/url%5C(%5B%22'%5D?(.*?)%5B%22'%5D?%5C)/);%20if%20(match%20&&%20match%5B1%5D)%20%7B%20foundUrls.add(match%5B1%5D.trim());%20%7D%20%7D%20%7D);%20const%20regex%20=%20/(https?:%5C/%5C/%5B%5E%22'%5Cs%3C%3E%5D+MainPuriGetThumb%5C?%5B%5E%22'%5Cs%3C%3E%5D+%7C%5C/%5B%5E%22'%5Cs%3C%3E%5D*MainPuriGetThumb%5C?%5B%5E%22'%5Cs%3C%3E%5D+)/g;%20const%20htmlMatches%20=%20document.documentElement.innerHTML.match(regex);%20if%20(htmlMatches)%20%7B%20htmlMatches.forEach(url%20=%3E%20%7B%20foundUrls.add(url.replace(/&amp;/g,%20'&').trim());%20%7D);%20%7D%20const%20images%20=%20%5B%5D;%20foundUrls.forEach(url%20=%3E%20%7B%20let%20absThumb%20=%20url;%20if%20(url.startsWith('/'))%20%7B%20absThumb%20=%20window.location.origin%20+%20url;%20%7D%20else%20if%20(!url.startsWith('http'))%20%7B%20absThumb%20=%20new%20URL(url,%20window.location.href).href;%20%7D%20const%20absOriginal%20=%20absThumb.replace(/MainPuriGetThumb(%5C?%7C$)/i,%20'MainPuriGet$1');%20if%20(!images.some(img%20=%3E%20img.original%20===%20absOriginal))%20%7B%20images.push(%7B%20thumb:%20absThumb,%20original:%20absOriginal%20%7D);%20%7D%20%7D);%20const%20container%20=%20document.createElement('div');%20container.id%20=%20MODAL_ID;%20container.style.cssText%20=%20%60%20position:%20fixed;%20bottom:%2020px;%20right:%2020px;%20left:%2020px;%20max-width:%20480px;%20margin:%200%20auto;%20background:%20#ffffff;%20border-radius:%2016px;%20box-shadow:%200%2010px%2040px%20rgba(0,%200,%200,%200.3),%200%200%200%201px%20rgba(0,%200,%200,%200.08);%20font-family:%20-apple-system,%20BlinkMacSystemFont,%20%22Segoe%20UI%22,%20Roboto,%20%22Helvetica%20Neue%22,%20Arial,%20sans-serif;%20color:%20#333333;%20z-index:%202147483647;%20padding:%2020px;%20box-sizing:%20border-box;%20animation:%20famipriSlideUp%200.3s%20cubic-bezier(0.16,%201,%200.3,%201);%20%60;%20const%20styleSheet%20=%20document.createElement('style');%20styleSheet.textContent%20=%20%60%20@keyframes%20famipriSlideUp%20%7B%20from%20%7B%20transform:%20translateY(40px);%20opacity:%200;%20%7D%20to%20%7B%20transform:%20translateY(0);%20opacity:%201;%20%7D%20%7D%20.famipri-btn%20%7B%20display:%20inline-flex;%20align-items:%20center;%20justify-content:%20center;%20width:%20100%25;%20padding:%2013px%2018px;%20font-size:%2015px;%20font-weight:%20600;%20border-radius:%2010px;%20border:%20none;%20cursor:%20pointer;%20transition:%20all%200.2s%20ease;%20text-decoration:%20none;%20box-sizing:%20border-box;%20%7D%20.famipri-btn-primary%20%7B%20background:%20linear-gradient(135deg,%20#ff5e98%200%25,%20#ff2a6d%20100%25);%20color:%20#ffffff%20!important;%20box-shadow:%200%204px%2014px%20rgba(255,%2042,%20109,%200.35);%20%7D%20.famipri-btn-primary:active%20%7B%20transform:%20scale(0.98);%20%7D%20.famipri-btn-secondary%20%7B%20background:%20#f1f3f5;%20color:%20#495057%20!important;%20margin-top:%208px;%20%7D%20.famipri-btn-secondary:active%20%7B%20background:%20#e9ecef;%20%7D%20.famipri-btn:disabled%20%7B%20opacity:%200.6;%20cursor:%20not-allowed;%20transform:%20none%20!important;%20%7D%20%60;%20document.head.appendChild(styleSheet);%20if%20(images.length%20===%200)%20%7B%20container.innerHTML%20=%20%60%20%3Cdiv%20style=%22display:%20flex;%20justify-content:%20space-between;%20align-items:%20center;%20margin-bottom:%2012px;%22%3E%20%3Cdiv%20style=%22font-weight:%20700;%20font-size:%2016px;%20color:%20#e03131;%22%3E%E2%9A%A0%EF%B8%8F%20%E7%94%BB%E5%83%8F%E3%81%8C%E8%A6%8B%E3%81%A4%E3%81%8B%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%81%A7%E3%81%97%E3%81%9F%3C/div%3E%20%3Cbutton%20id=%22famipri-close-btn%22%20style=%22background:none;border:none;font-size:22px;color:#888;cursor:pointer;padding:0%206px;%22%3E%C3%97%3C/button%3E%20%3C/div%3E%20%3Cp%20style=%22font-size:%2013.5px;%20line-height:%201.5;%20color:%20#555;%20margin:%200%200%2016px%200;%22%3E%20%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0%E3%83%9A%E3%83%BC%E3%82%B8%EF%BC%88%3Ccode%3Ehttps://famipri.jp/site/MyPage/Album%3C/code%3E%EF%BC%89%E3%82%92%E9%96%8B%E3%81%84%E3%81%9F%E7%8A%B6%E6%85%8B%E3%81%A7%E5%86%8D%E5%BA%A6%E5%AE%9F%E8%A1%8C%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%3Cbr%3E%20%E2%80%BB%E7%94%BB%E5%83%8F%E3%81%8C%E8%A1%A8%E7%A4%BA%E3%81%95%E3%82%8C%E3%82%8B%E3%81%BE%E3%81%A7%E5%B0%91%E3%81%97%E5%BE%85%E3%81%A3%E3%81%A6%E3%81%8B%E3%82%89%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B%E3%81%A8%E6%A4%9C%E5%87%BA%E3%81%95%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%20%3C/p%3E%20%3Cbutton%20id=%22famipri-close-btn2%22%20class=%22famipri-btn%20famipri-btn-secondary%22%3E%E9%96%89%E3%81%98%E3%82%8B%3C/button%3E%20%60;%20document.body.appendChild(container);%20const%20close%20=%20()%20=%3E%20container.remove();%20document.getElementById('famipri-close-btn').onclick%20=%20close;%20document.getElementById('famipri-close-btn2').onclick%20=%20close;%20return;%20%7D%20container.innerHTML%20=%20%60%20%3Cdiv%20style=%22display:%20flex;%20justify-content:%20space-between;%20align-items:%20center;%20margin-bottom:%2012px;%22%3E%20%3Cdiv%20style=%22display:%20flex;%20align-items:%20center;%20gap:%208px;%22%3E%20%3Cspan%20style=%22font-size:%2020px;%22%3E%F0%9F%93%B8%3C/span%3E%20%3Cspan%20style=%22font-weight:%20700;%20font-size:%2016px;%20color:%20#212529;%22%3E%E3%83%95%E3%82%A1%E3%83%9F%E3%83%97%E3%83%AA%E4%B8%80%E6%8B%AC%E4%BF%9D%E5%AD%98%3C/span%3E%20%3C/div%3E%20%3Cbutton%20id=%22famipri-close-btn%22%20style=%22background:none;border:none;font-size:22px;color:#888;cursor:pointer;padding:0%206px;line-height:1;%22%3E%C3%97%3C/button%3E%20%3C/div%3E%20%3Cdiv%20style=%22background:%20#f8f9fa;%20border-radius:%208px;%20padding:%2010px%2014px;%20margin-bottom:%2014px;%20display:%20flex;%20justify-content:%20space-between;%20align-items:%20center;%22%3E%20%3Cspan%20style=%22font-size:%2013.5px;%20color:%20#495057;%22%3E%E6%A4%9C%E5%87%BA%E3%81%95%E3%82%8C%E3%81%9F%E3%83%97%E3%83%AA%E7%94%BB%E5%83%8F%3C/span%3E%20%3Cspan%20style=%22font-weight:%20700;%20font-size:%2016px;%20color:%20#ff2a6d;%22%3E$%7Bimages.length%7D%20%E6%9E%9A%3C/span%3E%20%3C/div%3E%20%3C!--%20%E3%83%97%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E4%B8%80%E8%A6%A7%EF%BC%88%E6%A8%AA%E3%82%B9%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%AB%EF%BC%89%20--%3E%20%3Cdiv%20style=%22display:%20flex;%20gap:%208px;%20overflow-x:%20auto;%20padding-bottom:%2010px;%20margin-bottom:%2014px;%20-webkit-overflow-scrolling:%20touch;%22%3E%20$%7Bimages.map((img,%20i)%20=%3E%20%60%20%3Cimg%20src=%22$%7Bimg.thumb%7D%22%20style=%22width:%2056px;%20height:%2056px;%20object-fit:%20cover;%20border-radius:%208px;%20border:%201px%20solid%20#dee2e6;%20flex-shrink:%200;%22%20alt=%22%E7%94%BB%E5%83%8F%20$%7Bi+1%7D%22%3E%20%60).join('')%7D%20%3C/div%3E%20%3C!--%20%E9%80%B2%E6%8D%97%E8%A1%A8%E7%A4%BA%E3%82%A8%E3%83%AA%E3%82%A2%EF%BC%88%E5%88%9D%E6%9C%9F%E9%9D%9E%E8%A1%A8%E7%A4%BA%EF%BC%89%20--%3E%20%3Cdiv%20id=%22famipri-progress-area%22%20style=%22display:%20none;%20margin-bottom:%2014px;%22%3E%20%3Cdiv%20style=%22display:%20flex;%20justify-content:%20space-between;%20font-size:%2013px;%20margin-bottom:%206px;%20color:%20#495057;%22%3E%20%3Cspan%20id=%22famipri-progress-status%22%3E%E9%AB%98%E7%94%BB%E8%B3%AA%E7%94%BB%E5%83%8F%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E4%B8%AD...%3C/span%3E%20%3Cspan%20id=%22famipri-progress-count%22%20style=%22font-weight:%20600;%22%3E0%20/%20$%7Bimages.length%7D%3C/span%3E%20%3C/div%3E%20%3Cdiv%20style=%22width:%20100%25;%20height:%208px;%20background:%20#e9ecef;%20border-radius:%204px;%20overflow:%20hidden;%22%3E%20%3Cdiv%20id=%22famipri-progress-bar%22%20style=%22width:%200%25;%20height:%20100%25;%20background:%20linear-gradient(90deg,%20#ff5e98,%20#ff2a6d);%20transition:%20width%200.2s%20ease;%22%3E%3C/div%3E%20%3C/div%3E%20%3C/div%3E%20%3C!--%20%E3%82%A2%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%9C%E3%82%BF%E3%83%B3%20--%3E%20%3Cbutton%20id=%22famipri-download-zip%22%20class=%22famipri-btn%20famipri-btn-primary%22%3E%20%F0%9F%93%A6%20%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6ZIP%E3%81%A7%E4%BF%9D%E5%AD%98%EF%BC%88%E3%82%B9%E3%83%9E%E3%83%9B%E3%83%BBPC%E6%8E%A8%E5%A5%A8%EF%BC%89%20%3C/button%3E%20%3Cbutton%20id=%22famipri-download-individual%22%20class=%22famipri-btn%20famipri-btn-secondary%22%20style=%22font-size:%2013.5px;%22%3E%20%F0%9F%93%A5%201%E6%9E%9A%E3%81%9A%E3%81%A4%E9%80%9A%E5%B8%B8%E4%BF%9D%E5%AD%98%EF%BC%88PC%E5%90%91%E3%81%91%EF%BC%89%20%3C/button%3E%20%60;%20document.body.appendChild(container);%20const%20closeBtn%20=%20document.getElementById('famipri-close-btn');%20closeBtn.onclick%20=%20()%20=%3E%20container.remove();%20const%20progressArea%20=%20document.getElementById('famipri-progress-area');%20const%20progressStatus%20=%20document.getElementById('famipri-progress-status');%20const%20progressCount%20=%20document.getElementById('famipri-progress-count');%20const%20progressBar%20=%20document.getElementById('famipri-progress-bar');%20const%20zipBtn%20=%20document.getElementById('famipri-download-zip');%20const%20indBtn%20=%20document.getElementById('famipri-download-individual');%20function%20loadJSZip()%20%7B%20return%20new%20Promise((resolve,%20reject)%20=%3E%20%7B%20if%20(window.JSZip)%20%7B%20resolve(window.JSZip);%20return;%20%7D%20const%20script%20=%20document.createElement('script');%20script.src%20=%20'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';%20script.onload%20=%20()%20=%3E%20resolve(window.JSZip);%20script.onerror%20=%20()%20=%3E%20reject(new%20Error('JSZip%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E3%81%AB%E5%A4%B1%E6%95%97%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F'));%20document.head.appendChild(script);%20%7D);%20%7D%20function%20padZero(num,%20length)%20%7B%20return%20String(num).padStart(length,%20'0');%20%7D%20function%20getTimestamp()%20%7B%20const%20d%20=%20new%20Date();%20const%20y%20=%20d.getFullYear();%20const%20m%20=%20padZero(d.getMonth()%20+%201,%202);%20const%20day%20=%20padZero(d.getDate(),%202);%20const%20h%20=%20padZero(d.getHours(),%202);%20const%20min%20=%20padZero(d.getMinutes(),%202);%20const%20s%20=%20padZero(d.getSeconds(),%202);%20return%20%60$%7By%7D$%7Bm%7D$%7Bday%7D_$%7Bh%7D$%7Bmin%7D$%7Bs%7D%60;%20%7D%20zipBtn.onclick%20=%20async%20function()%20%7B%20zipBtn.disabled%20=%20true;%20indBtn.disabled%20=%20true;%20progressArea.style.display%20=%20'block';%20try%20%7B%20progressStatus.textContent%20=%20'%E6%BA%96%E5%82%99%E4%B8%AD%EF%BC%88%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%EF%BC%89...';%20const%20JSZip%20=%20await%20loadJSZip();%20const%20zip%20=%20new%20JSZip();%20const%20padLen%20=%20String(images.length).length%20%3E%202%20?%20String(images.length).length%20:%202;%20for%20(let%20i%20=%200;%20i%20%3C%20images.length;%20i++)%20%7B%20const%20item%20=%20images%5Bi%5D;%20progressStatus.textContent%20=%20%60%E9%AB%98%E7%94%BB%E8%B3%AA%E7%94%BB%E5%83%8F%E3%82%92%E5%8F%96%E5%BE%97%E4%B8%AD%20($%7Bi%20+%201%7D/$%7Bimages.length%7D)...%60;%20progressCount.textContent%20=%20%60$%7Bi%20+%201%7D%20/%20$%7Bimages.length%7D%60;%20progressBar.style.width%20=%20%60$%7BMath.round(((i%20+%201)%20/%20images.length)%20*%2080)%7D%25%60;%20try%20%7B%20const%20res%20=%20await%20fetch(item.original,%20%7B%20credentials:%20'include'%20%7D);%20if%20(!res.ok)%20throw%20new%20Error(%60HTTP%20$%7Bres.status%7D%60);%20const%20blob%20=%20await%20res.blob();%20let%20ext%20=%20'jpg';%20const%20contentType%20=%20res.headers.get('content-type')%20%7C%7C%20'';%20if%20(contentType.includes('png'))%20ext%20=%20'png';%20else%20if%20(contentType.includes('webp'))%20ext%20=%20'webp';%20const%20fileName%20=%20%60famipri_$%7BpadZero(i%20+%201,%20padLen)%7D.$%7Bext%7D%60;%20zip.file(fileName,%20blob);%20%7D%20catch%20(err)%20%7B%20console.error(%60%E7%94%BB%E5%83%8F%20$%7Bi%20+%201%7D%20%E3%81%AE%E5%8F%96%E5%BE%97%E3%81%AB%E5%A4%B1%E6%95%97:%60,%20err);%20%7D%20await%20new%20Promise(r%20=%3E%20setTimeout(r,%2050));%20%7D%20progressStatus.textContent%20=%20'ZIP%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E4%BD%9C%E6%88%90%E4%B8%AD...';%20progressBar.style.width%20=%20'95%25';%20const%20content%20=%20await%20zip.generateAsync(%7B%20type:%20'blob',%20compression:%20'DEFLATE',%20compressionOptions:%20%7B%20level:%206%20%7D%20%7D);%20progressBar.style.width%20=%20'100%25';%20progressStatus.textContent%20=%20'%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E5%AE%8C%E4%BA%86%EF%BC%81';%20const%20url%20=%20URL.createObjectURL(content);%20const%20a%20=%20document.createElement('a');%20a.href%20=%20url;%20a.download%20=%20%60famipri_album_$%7BgetTimestamp()%7D.zip%60;%20document.body.appendChild(a);%20a.click();%20document.body.removeChild(a);%20setTimeout(()%20=%3E%20URL.revokeObjectURL(url),%2010000);%20setTimeout(()%20=%3E%20%7B%20zipBtn.disabled%20=%20false;%20indBtn.disabled%20=%20false;%20progressStatus.textContent%20=%20'%E4%BF%9D%E5%AD%98%E3%81%8C%E5%AE%8C%E4%BA%86%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%EF%BC%81';%20%7D,%201000);%20%7D%20catch%20(error)%20%7B%20console.error(error);%20alert('%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E4%B8%AD%E3%81%AB%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%8C%E7%99%BA%E7%94%9F%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F:%20'%20+%20error.message);%20zipBtn.disabled%20=%20false;%20indBtn.disabled%20=%20false;%20%7D%20%7D;%20indBtn.onclick%20=%20async%20function()%20%7B%20if%20(!confirm(%60$%7Bimages.length%7D%E6%9E%9A%E3%81%AE%E7%94%BB%E5%83%8F%E3%82%92%E9%80%A3%E7%B6%9A%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E3%81%97%E3%81%BE%E3%81%99%E3%80%82%E3%82%88%E3%82%8D%E3%81%97%E3%81%84%E3%81%A7%E3%81%99%E3%81%8B%EF%BC%9F%5Cn%E2%80%BB%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%8B%E3%82%89%E3%80%8C%E8%A4%87%E6%95%B0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E8%A8%B1%E5%8F%AF%E3%80%8D%E3%82%92%E6%B1%82%E3%82%81%E3%82%89%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%60))%20%7B%20return;%20%7D%20zipBtn.disabled%20=%20true;%20indBtn.disabled%20=%20true;%20progressArea.style.display%20=%20'block';%20const%20padLen%20=%20String(images.length).length%20%3E%202%20?%20String(images.length).length%20:%202;%20for%20(let%20i%20=%200;%20i%20%3C%20images.length;%20i++)%20%7B%20const%20item%20=%20images%5Bi%5D;%20progressStatus.textContent%20=%20%60%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E4%B8%AD%20($%7Bi%20+%201%7D/$%7Bimages.length%7D)...%60;%20progressCount.textContent%20=%20%60$%7Bi%20+%201%7D%20/%20$%7Bimages.length%7D%60;%20progressBar.style.width%20=%20%60$%7BMath.round(((i%20+%201)%20/%20images.length)%20*%20100)%7D%25%60;%20try%20%7B%20const%20res%20=%20await%20fetch(item.original,%20%7B%20credentials:%20'include'%20%7D);%20if%20(!res.ok)%20throw%20new%20Error(%60HTTP%20$%7Bres.status%7D%60);%20const%20blob%20=%20await%20res.blob();%20let%20ext%20=%20'jpg';%20const%20contentType%20=%20res.headers.get('content-type')%20%7C%7C%20'';%20if%20(contentType.includes('png'))%20ext%20=%20'png';%20else%20if%20(contentType.includes('webp'))%20ext%20=%20'webp';%20const%20url%20=%20URL.createObjectURL(blob);%20const%20a%20=%20document.createElement('a');%20a.href%20=%20url;%20a.download%20=%20%60famipri_$%7BpadZero(i%20+%201,%20padLen)%7D.$%7Bext%7D%60;%20document.body.appendChild(a);%20a.click();%20document.body.removeChild(a);%20setTimeout(()%20=%3E%20URL.revokeObjectURL(url),%205000);%20%7D%20catch%20(err)%20%7B%20console.error(%60%E7%94%BB%E5%83%8F%20$%7Bi%20+%201%7D%20%E3%81%AE%E5%8F%96%E5%BE%97%E3%81%AB%E5%A4%B1%E6%95%97:%60,%20err);%20%7D%20await%20new%20Promise(r%20=%3E%20setTimeout(r,%20300));%20%7D%20progressStatus.textContent%20=%20'%E5%85%A8%E7%94%BB%E5%83%8F%E3%81%AE%E4%BF%9D%E5%AD%98%E3%81%8C%E5%AE%8C%E4%BA%86%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%EF%BC%81';%20setTimeout(()%20=%3E%20%7B%20zipBtn.disabled%20=%20false;%20indBtn.disabled%20=%20false;%20%7D,%201000);%20%7D;%20%7D)();" class="bookmarklet-drag-btn" onclick="alert('このボタンをブックマークバーにドラッグ＆ドロップしてください！\n\nスマホの場合は下の「スマートフォンでの登録方法」をご覧ください。'); return false;">
+                📸 ファミプリ一括保存
+            </a>
+        </div>
+        <p style="font-size: 12.5px; text-align: center; color: #868e96; margin: 0;">
+            ※ブックマークバーが表示されていない場合は <code>Ctrl + Shift + B</code>（Macは <code>Cmd + Shift + B</code>）を押すと表示されます。
+        </p>
+    </div>
+
+    <!-- 2. スマホ（iPhone Safari / Android Chrome）での登録 -->
+    <div class="card">
+        <h2><span class="badge badge-sp">スマホ</span> iPhone / Androidでの登録方法</h2>
+        <p style="font-size: 14px; color: var(--text-sub); margin-bottom: 14px;">
+            スマホのブックマーク機能に以下のコードを登録します。
+        </p>
+
+        <button id="copyBtn" class="copy-btn">
+            📋 ブックマークレットコードをコピー
+        </button>
+
+        <div class="copy-box" id="codeBox" style="margin-top: 10px;">
+javascript:(function()%20%7B%20'use%20strict';%20const%20MODAL_ID%20=%20'famipri-downloader-modal-root';%20const%20existingModal%20=%20document.getElementById(MODAL_ID);%20if%20(existingModal)%20%7B%20existingModal.remove();%20%7D%20const%20foundUrls%20=%20new%20Set();%20document.querySelectorAll('img').forEach(img%20=%3E%20%7B%20%5B'src',%20'data-src',%20'data-original'%5D.forEach(attr%20=%3E%20%7B%20const%20val%20=%20img.getAttribute(attr);%20if%20(val%20&&%20val.includes('MainPuriGetThumb'))%20%7B%20foundUrls.add(val.trim());%20%7D%20%7D);%20%7D);%20document.querySelectorAll('a').forEach(a%20=%3E%20%7B%20const%20href%20=%20a.getAttribute('href');%20if%20(href%20&&%20href.includes('MainPuriGetThumb'))%20%7B%20foundUrls.add(href.trim());%20%7D%20%7D);%20document.querySelectorAll('*').forEach(el%20=%3E%20%7B%20const%20bg%20=%20el.style.backgroundImage;%20if%20(bg%20&&%20bg.includes('MainPuriGetThumb'))%20%7B%20const%20match%20=%20bg.match(/url%5C(%5B%22'%5D?(.*?)%5B%22'%5D?%5C)/);%20if%20(match%20&&%20match%5B1%5D)%20%7B%20foundUrls.add(match%5B1%5D.trim());%20%7D%20%7D%20%7D);%20const%20regex%20=%20/(https?:%5C/%5C/%5B%5E%22'%5Cs%3C%3E%5D+MainPuriGetThumb%5C?%5B%5E%22'%5Cs%3C%3E%5D+%7C%5C/%5B%5E%22'%5Cs%3C%3E%5D*MainPuriGetThumb%5C?%5B%5E%22'%5Cs%3C%3E%5D+)/g;%20const%20htmlMatches%20=%20document.documentElement.innerHTML.match(regex);%20if%20(htmlMatches)%20%7B%20htmlMatches.forEach(url%20=%3E%20%7B%20foundUrls.add(url.replace(/&amp;/g,%20'&').trim());%20%7D);%20%7D%20const%20images%20=%20%5B%5D;%20foundUrls.forEach(url%20=%3E%20%7B%20let%20absThumb%20=%20url;%20if%20(url.startsWith('/'))%20%7B%20absThumb%20=%20window.location.origin%20+%20url;%20%7D%20else%20if%20(!url.startsWith('http'))%20%7B%20absThumb%20=%20new%20URL(url,%20window.location.href).href;%20%7D%20const%20absOriginal%20=%20absThumb.replace(/MainPuriGetThumb(%5C?%7C$)/i,%20'MainPuriGet$1');%20if%20(!images.some(img%20=%3E%20img.original%20===%20absOriginal))%20%7B%20images.push(%7B%20thumb:%20absThumb,%20original:%20absOriginal%20%7D);%20%7D%20%7D);%20const%20container%20=%20document.createElement('div');%20container.id%20=%20MODAL_ID;%20container.style.cssText%20=%20%60%20position:%20fixed;%20bottom:%2020px;%20right:%2020px;%20left:%2020px;%20max-width:%20480px;%20margin:%200%20auto;%20background:%20#ffffff;%20border-radius:%2016px;%20box-shadow:%200%2010px%2040px%20rgba(0,%200,%200,%200.3),%200%200%200%201px%20rgba(0,%200,%200,%200.08);%20font-family:%20-apple-system,%20BlinkMacSystemFont,%20%22Segoe%20UI%22,%20Roboto,%20%22Helvetica%20Neue%22,%20Arial,%20sans-serif;%20color:%20#333333;%20z-index:%202147483647;%20padding:%2020px;%20box-sizing:%20border-box;%20animation:%20famipriSlideUp%200.3s%20cubic-bezier(0.16,%201,%200.3,%201);%20%60;%20const%20styleSheet%20=%20document.createElement('style');%20styleSheet.textContent%20=%20%60%20@keyframes%20famipriSlideUp%20%7B%20from%20%7B%20transform:%20translateY(40px);%20opacity:%200;%20%7D%20to%20%7B%20transform:%20translateY(0);%20opacity:%201;%20%7D%20%7D%20.famipri-btn%20%7B%20display:%20inline-flex;%20align-items:%20center;%20justify-content:%20center;%20width:%20100%25;%20padding:%2013px%2018px;%20font-size:%2015px;%20font-weight:%20600;%20border-radius:%2010px;%20border:%20none;%20cursor:%20pointer;%20transition:%20all%200.2s%20ease;%20text-decoration:%20none;%20box-sizing:%20border-box;%20%7D%20.famipri-btn-primary%20%7B%20background:%20linear-gradient(135deg,%20#ff5e98%200%25,%20#ff2a6d%20100%25);%20color:%20#ffffff%20!important;%20box-shadow:%200%204px%2014px%20rgba(255,%2042,%20109,%200.35);%20%7D%20.famipri-btn-primary:active%20%7B%20transform:%20scale(0.98);%20%7D%20.famipri-btn-secondary%20%7B%20background:%20#f1f3f5;%20color:%20#495057%20!important;%20margin-top:%208px;%20%7D%20.famipri-btn-secondary:active%20%7B%20background:%20#e9ecef;%20%7D%20.famipri-btn:disabled%20%7B%20opacity:%200.6;%20cursor:%20not-allowed;%20transform:%20none%20!important;%20%7D%20%60;%20document.head.appendChild(styleSheet);%20if%20(images.length%20===%200)%20%7B%20container.innerHTML%20=%20%60%20%3Cdiv%20style=%22display:%20flex;%20justify-content:%20space-between;%20align-items:%20center;%20margin-bottom:%2012px;%22%3E%20%3Cdiv%20style=%22font-weight:%20700;%20font-size:%2016px;%20color:%20#e03131;%22%3E%E2%9A%A0%EF%B8%8F%20%E7%94%BB%E5%83%8F%E3%81%8C%E8%A6%8B%E3%81%A4%E3%81%8B%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%81%A7%E3%81%97%E3%81%9F%3C/div%3E%20%3Cbutton%20id=%22famipri-close-btn%22%20style=%22background:none;border:none;font-size:22px;color:#888;cursor:pointer;padding:0%206px;%22%3E%C3%97%3C/button%3E%20%3C/div%3E%20%3Cp%20style=%22font-size:%2013.5px;%20line-height:%201.5;%20color:%20#555;%20margin:%200%200%2016px%200;%22%3E%20%E3%82%A2%E3%83%AB%E3%83%90%E3%83%A0%E3%83%9A%E3%83%BC%E3%82%B8%EF%BC%88%3Ccode%3Ehttps://famipri.jp/site/MyPage/Album%3C/code%3E%EF%BC%89%E3%82%92%E9%96%8B%E3%81%84%E3%81%9F%E7%8A%B6%E6%85%8B%E3%81%A7%E5%86%8D%E5%BA%A6%E5%AE%9F%E8%A1%8C%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%3Cbr%3E%20%E2%80%BB%E7%94%BB%E5%83%8F%E3%81%8C%E8%A1%A8%E7%A4%BA%E3%81%95%E3%82%8C%E3%82%8B%E3%81%BE%E3%81%A7%E5%B0%91%E3%81%97%E5%BE%85%E3%81%A3%E3%81%A6%E3%81%8B%E3%82%89%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B%E3%81%A8%E6%A4%9C%E5%87%BA%E3%81%95%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%20%3C/p%3E%20%3Cbutton%20id=%22famipri-close-btn2%22%20class=%22famipri-btn%20famipri-btn-secondary%22%3E%E9%96%89%E3%81%98%E3%82%8B%3C/button%3E%20%60;%20document.body.appendChild(container);%20const%20close%20=%20()%20=%3E%20container.remove();%20document.getElementById('famipri-close-btn').onclick%20=%20close;%20document.getElementById('famipri-close-btn2').onclick%20=%20close;%20return;%20%7D%20container.innerHTML%20=%20%60%20%3Cdiv%20style=%22display:%20flex;%20justify-content:%20space-between;%20align-items:%20center;%20margin-bottom:%2012px;%22%3E%20%3Cdiv%20style=%22display:%20flex;%20align-items:%20center;%20gap:%208px;%22%3E%20%3Cspan%20style=%22font-size:%2020px;%22%3E%F0%9F%93%B8%3C/span%3E%20%3Cspan%20style=%22font-weight:%20700;%20font-size:%2016px;%20color:%20#212529;%22%3E%E3%83%95%E3%82%A1%E3%83%9F%E3%83%97%E3%83%AA%E4%B8%80%E6%8B%AC%E4%BF%9D%E5%AD%98%3C/span%3E%20%3C/div%3E%20%3Cbutton%20id=%22famipri-close-btn%22%20style=%22background:none;border:none;font-size:22px;color:#888;cursor:pointer;padding:0%206px;line-height:1;%22%3E%C3%97%3C/button%3E%20%3C/div%3E%20%3Cdiv%20style=%22background:%20#f8f9fa;%20border-radius:%208px;%20padding:%2010px%2014px;%20margin-bottom:%2014px;%20display:%20flex;%20justify-content:%20space-between;%20align-items:%20center;%22%3E%20%3Cspan%20style=%22font-size:%2013.5px;%20color:%20#495057;%22%3E%E6%A4%9C%E5%87%BA%E3%81%95%E3%82%8C%E3%81%9F%E3%83%97%E3%83%AA%E7%94%BB%E5%83%8F%3C/span%3E%20%3Cspan%20style=%22font-weight:%20700;%20font-size:%2016px;%20color:%20#ff2a6d;%22%3E$%7Bimages.length%7D%20%E6%9E%9A%3C/span%3E%20%3C/div%3E%20%3C!--%20%E3%83%97%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E4%B8%80%E8%A6%A7%EF%BC%88%E6%A8%AA%E3%82%B9%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%AB%EF%BC%89%20--%3E%20%3Cdiv%20style=%22display:%20flex;%20gap:%208px;%20overflow-x:%20auto;%20padding-bottom:%2010px;%20margin-bottom:%2014px;%20-webkit-overflow-scrolling:%20touch;%22%3E%20$%7Bimages.map((img,%20i)%20=%3E%20%60%20%3Cimg%20src=%22$%7Bimg.thumb%7D%22%20style=%22width:%2056px;%20height:%2056px;%20object-fit:%20cover;%20border-radius:%208px;%20border:%201px%20solid%20#dee2e6;%20flex-shrink:%200;%22%20alt=%22%E7%94%BB%E5%83%8F%20$%7Bi+1%7D%22%3E%20%60).join('')%7D%20%3C/div%3E%20%3C!--%20%E9%80%B2%E6%8D%97%E8%A1%A8%E7%A4%BA%E3%82%A8%E3%83%AA%E3%82%A2%EF%BC%88%E5%88%9D%E6%9C%9F%E9%9D%9E%E8%A1%A8%E7%A4%BA%EF%BC%89%20--%3E%20%3Cdiv%20id=%22famipri-progress-area%22%20style=%22display:%20none;%20margin-bottom:%2014px;%22%3E%20%3Cdiv%20style=%22display:%20flex;%20justify-content:%20space-between;%20font-size:%2013px;%20margin-bottom:%206px;%20color:%20#495057;%22%3E%20%3Cspan%20id=%22famipri-progress-status%22%3E%E9%AB%98%E7%94%BB%E8%B3%AA%E7%94%BB%E5%83%8F%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E4%B8%AD...%3C/span%3E%20%3Cspan%20id=%22famipri-progress-count%22%20style=%22font-weight:%20600;%22%3E0%20/%20$%7Bimages.length%7D%3C/span%3E%20%3C/div%3E%20%3Cdiv%20style=%22width:%20100%25;%20height:%208px;%20background:%20#e9ecef;%20border-radius:%204px;%20overflow:%20hidden;%22%3E%20%3Cdiv%20id=%22famipri-progress-bar%22%20style=%22width:%200%25;%20height:%20100%25;%20background:%20linear-gradient(90deg,%20#ff5e98,%20#ff2a6d);%20transition:%20width%200.2s%20ease;%22%3E%3C/div%3E%20%3C/div%3E%20%3C/div%3E%20%3C!--%20%E3%82%A2%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%9C%E3%82%BF%E3%83%B3%20--%3E%20%3Cbutton%20id=%22famipri-download-zip%22%20class=%22famipri-btn%20famipri-btn-primary%22%3E%20%F0%9F%93%A6%20%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6ZIP%E3%81%A7%E4%BF%9D%E5%AD%98%EF%BC%88%E3%82%B9%E3%83%9E%E3%83%9B%E3%83%BBPC%E6%8E%A8%E5%A5%A8%EF%BC%89%20%3C/button%3E%20%3Cbutton%20id=%22famipri-download-individual%22%20class=%22famipri-btn%20famipri-btn-secondary%22%20style=%22font-size:%2013.5px;%22%3E%20%F0%9F%93%A5%201%E6%9E%9A%E3%81%9A%E3%81%A4%E9%80%9A%E5%B8%B8%E4%BF%9D%E5%AD%98%EF%BC%88PC%E5%90%91%E3%81%91%EF%BC%89%20%3C/button%3E%20%60;%20document.body.appendChild(container);%20const%20closeBtn%20=%20document.getElementById('famipri-close-btn');%20closeBtn.onclick%20=%20()%20=%3E%20container.remove();%20const%20progressArea%20=%20document.getElementById('famipri-progress-area');%20const%20progressStatus%20=%20document.getElementById('famipri-progress-status');%20const%20progressCount%20=%20document.getElementById('famipri-progress-count');%20const%20progressBar%20=%20document.getElementById('famipri-progress-bar');%20const%20zipBtn%20=%20document.getElementById('famipri-download-zip');%20const%20indBtn%20=%20document.getElementById('famipri-download-individual');%20function%20loadJSZip()%20%7B%20return%20new%20Promise((resolve,%20reject)%20=%3E%20%7B%20if%20(window.JSZip)%20%7B%20resolve(window.JSZip);%20return;%20%7D%20const%20script%20=%20document.createElement('script');%20script.src%20=%20'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';%20script.onload%20=%20()%20=%3E%20resolve(window.JSZip);%20script.onerror%20=%20()%20=%3E%20reject(new%20Error('JSZip%E3%81%AE%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E3%81%AB%E5%A4%B1%E6%95%97%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F'));%20document.head.appendChild(script);%20%7D);%20%7D%20function%20padZero(num,%20length)%20%7B%20return%20String(num).padStart(length,%20'0');%20%7D%20function%20getTimestamp()%20%7B%20const%20d%20=%20new%20Date();%20const%20y%20=%20d.getFullYear();%20const%20m%20=%20padZero(d.getMonth()%20+%201,%202);%20const%20day%20=%20padZero(d.getDate(),%202);%20const%20h%20=%20padZero(d.getHours(),%202);%20const%20min%20=%20padZero(d.getMinutes(),%202);%20const%20s%20=%20padZero(d.getSeconds(),%202);%20return%20%60$%7By%7D$%7Bm%7D$%7Bday%7D_$%7Bh%7D$%7Bmin%7D$%7Bs%7D%60;%20%7D%20zipBtn.onclick%20=%20async%20function()%20%7B%20zipBtn.disabled%20=%20true;%20indBtn.disabled%20=%20true;%20progressArea.style.display%20=%20'block';%20try%20%7B%20progressStatus.textContent%20=%20'%E6%BA%96%E5%82%99%E4%B8%AD%EF%BC%88%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%EF%BC%89...';%20const%20JSZip%20=%20await%20loadJSZip();%20const%20zip%20=%20new%20JSZip();%20const%20padLen%20=%20String(images.length).length%20%3E%202%20?%20String(images.length).length%20:%202;%20for%20(let%20i%20=%200;%20i%20%3C%20images.length;%20i++)%20%7B%20const%20item%20=%20images%5Bi%5D;%20progressStatus.textContent%20=%20%60%E9%AB%98%E7%94%BB%E8%B3%AA%E7%94%BB%E5%83%8F%E3%82%92%E5%8F%96%E5%BE%97%E4%B8%AD%20($%7Bi%20+%201%7D/$%7Bimages.length%7D)...%60;%20progressCount.textContent%20=%20%60$%7Bi%20+%201%7D%20/%20$%7Bimages.length%7D%60;%20progressBar.style.width%20=%20%60$%7BMath.round(((i%20+%201)%20/%20images.length)%20*%2080)%7D%25%60;%20try%20%7B%20const%20res%20=%20await%20fetch(item.original,%20%7B%20credentials:%20'include'%20%7D);%20if%20(!res.ok)%20throw%20new%20Error(%60HTTP%20$%7Bres.status%7D%60);%20const%20blob%20=%20await%20res.blob();%20let%20ext%20=%20'jpg';%20const%20contentType%20=%20res.headers.get('content-type')%20%7C%7C%20'';%20if%20(contentType.includes('png'))%20ext%20=%20'png';%20else%20if%20(contentType.includes('webp'))%20ext%20=%20'webp';%20const%20fileName%20=%20%60famipri_$%7BpadZero(i%20+%201,%20padLen)%7D.$%7Bext%7D%60;%20zip.file(fileName,%20blob);%20%7D%20catch%20(err)%20%7B%20console.error(%60%E7%94%BB%E5%83%8F%20$%7Bi%20+%201%7D%20%E3%81%AE%E5%8F%96%E5%BE%97%E3%81%AB%E5%A4%B1%E6%95%97:%60,%20err);%20%7D%20await%20new%20Promise(r%20=%3E%20setTimeout(r,%2050));%20%7D%20progressStatus.textContent%20=%20'ZIP%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E4%BD%9C%E6%88%90%E4%B8%AD...';%20progressBar.style.width%20=%20'95%25';%20const%20content%20=%20await%20zip.generateAsync(%7B%20type:%20'blob',%20compression:%20'DEFLATE',%20compressionOptions:%20%7B%20level:%206%20%7D%20%7D);%20progressBar.style.width%20=%20'100%25';%20progressStatus.textContent%20=%20'%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E5%AE%8C%E4%BA%86%EF%BC%81';%20const%20url%20=%20URL.createObjectURL(content);%20const%20a%20=%20document.createElement('a');%20a.href%20=%20url;%20a.download%20=%20%60famipri_album_$%7BgetTimestamp()%7D.zip%60;%20document.body.appendChild(a);%20a.click();%20document.body.removeChild(a);%20setTimeout(()%20=%3E%20URL.revokeObjectURL(url),%2010000);%20setTimeout(()%20=%3E%20%7B%20zipBtn.disabled%20=%20false;%20indBtn.disabled%20=%20false;%20progressStatus.textContent%20=%20'%E4%BF%9D%E5%AD%98%E3%81%8C%E5%AE%8C%E4%BA%86%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%EF%BC%81';%20%7D,%201000);%20%7D%20catch%20(error)%20%7B%20console.error(error);%20alert('%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E4%B8%AD%E3%81%AB%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%8C%E7%99%BA%E7%94%9F%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F:%20'%20+%20error.message);%20zipBtn.disabled%20=%20false;%20indBtn.disabled%20=%20false;%20%7D%20%7D;%20indBtn.onclick%20=%20async%20function()%20%7B%20if%20(!confirm(%60$%7Bimages.length%7D%E6%9E%9A%E3%81%AE%E7%94%BB%E5%83%8F%E3%82%92%E9%80%A3%E7%B6%9A%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E3%81%97%E3%81%BE%E3%81%99%E3%80%82%E3%82%88%E3%82%8D%E3%81%97%E3%81%84%E3%81%A7%E3%81%99%E3%81%8B%EF%BC%9F%5Cn%E2%80%BB%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%8B%E3%82%89%E3%80%8C%E8%A4%87%E6%95%B0%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E8%A8%B1%E5%8F%AF%E3%80%8D%E3%82%92%E6%B1%82%E3%82%81%E3%82%89%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%60))%20%7B%20return;%20%7D%20zipBtn.disabled%20=%20true;%20indBtn.disabled%20=%20true;%20progressArea.style.display%20=%20'block';%20const%20padLen%20=%20String(images.length).length%20%3E%202%20?%20String(images.length).length%20:%202;%20for%20(let%20i%20=%200;%20i%20%3C%20images.length;%20i++)%20%7B%20const%20item%20=%20images%5Bi%5D;%20progressStatus.textContent%20=%20%60%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E4%B8%AD%20($%7Bi%20+%201%7D/$%7Bimages.length%7D)...%60;%20progressCount.textContent%20=%20%60$%7Bi%20+%201%7D%20/%20$%7Bimages.length%7D%60;%20progressBar.style.width%20=%20%60$%7BMath.round(((i%20+%201)%20/%20images.length)%20*%20100)%7D%25%60;%20try%20%7B%20const%20res%20=%20await%20fetch(item.original,%20%7B%20credentials:%20'include'%20%7D);%20if%20(!res.ok)%20throw%20new%20Error(%60HTTP%20$%7Bres.status%7D%60);%20const%20blob%20=%20await%20res.blob();%20let%20ext%20=%20'jpg';%20const%20contentType%20=%20res.headers.get('content-type')%20%7C%7C%20'';%20if%20(contentType.includes('png'))%20ext%20=%20'png';%20else%20if%20(contentType.includes('webp'))%20ext%20=%20'webp';%20const%20url%20=%20URL.createObjectURL(blob);%20const%20a%20=%20document.createElement('a');%20a.href%20=%20url;%20a.download%20=%20%60famipri_$%7BpadZero(i%20+%201,%20padLen)%7D.$%7Bext%7D%60;%20document.body.appendChild(a);%20a.click();%20document.body.removeChild(a);%20setTimeout(()%20=%3E%20URL.revokeObjectURL(url),%205000);%20%7D%20catch%20(err)%20%7B%20console.error(%60%E7%94%BB%E5%83%8F%20$%7Bi%20+%201%7D%20%E3%81%AE%E5%8F%96%E5%BE%97%E3%81%AB%E5%A4%B1%E6%95%97:%60,%20err);%20%7D%20await%20new%20Promise(r%20=%3E%20setTimeout(r,%20300));%20%7D%20progressStatus.textContent%20=%20'%E5%85%A8%E7%94%BB%E5%83%8F%E3%81%AE%E4%BF%9D%E5%AD%98%E3%81%8C%E5%AE%8C%E4%BA%86%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%EF%BC%81';%20setTimeout(()%20=%3E%20%7B%20zipBtn.disabled%20=%20false;%20indBtn.disabled%20=%20false;%20%7D,%201000);%20%7D;%20%7D)();
+        </div>
+
+        <h3 style="font-size: 15px; margin-top: 20px; margin-bottom: 8px;">📱 iPhone (Safari) の場合の手順</h3>
+        <ol class="steps">
+            <li>上の青いボタンをタップして<strong>コードをコピー</strong>します。</li>
+            <li>この画面のまま、画面下の共有アイコン（四角から矢印が出ているマーク）を押し、<strong>「ブックマークを追加」</strong>をタップして適当な名前（例:「ファミプリ保存」）で保存します。</li>
+            <li>ブックマーク一覧（本のアイコン）を開き、右下の<strong>「編集」</strong>を押して、今作ったブックマークをタップします。</li>
+            <li>URL欄に入っているアドレスを全削除し、<strong>コピーしたコードを貼り付けて完了</strong>です！</li>
+        </ol>
+
+        <h3 style="font-size: 15px; margin-top: 20px; margin-bottom: 8px;">🤖 Android (Chrome) の場合の手順</h3>
+        <ol class="steps">
+            <li>上の青いボタンをタップして<strong>コードをコピー</strong>します。</li>
+            <li>右上の「︙」メニューから<strong>「☆（ブックマーク）」</strong>をタップして登録します。</li>
+            <li>もう一度「︙」メニューから「ブックマーク」を開き、登録されたブックマークの「︙」→<strong>「編集」</strong>をタップします。</li>
+            <li>URL欄に入っているアドレスを消し、<strong>コピーしたコードを貼り付けて完了</strong>です！</li>
+            <li style="color: #c92a2a; font-size: 13px;">※Android Chromeで実行する際は、ファミプリのページを開いた状態で<strong>アドレスバーにブックマーク名（「ファミプリ保存」等）を入力して、候補に出てくるブックマークをタップ</strong>すると実行できます。</li>
+        </ol>
+    </div>
+
+    <!-- 3. 実際の使い方 -->
+    <div class="card">
+        <h2>💡 使い方</h2>
+        <ol class="steps">
+            <li>ブラウザでファミプリのアルバムページ（<code>https://famipri.jp/site/MyPage/Album</code>）を開き、ログインします。</li>
+            <li>登録したブックマーク「<strong>📸 ファミプリ一括保存</strong>」を押します。</li>
+            <li>画面下に保存パネルが表示されるので、「<strong>📦 まとめてZIPで保存</strong>」をタップすると、高画質画像が1つのZIPにまとまってダウンロードされます！</li>
+        </ol>
+    </div>
+
+    <!-- 4. この場で動作テスト -->
+    <div class="card">
+        <h2>🧪 この場で動作テスト</h2>
+        <p style="font-size: 14px; color: var(--text-sub);">
+            下のダミーサムネイルを使って、ブックマークレットがどのように動くか今すぐテストできます。
+        </p>
+
+        <div class="test-box">
+            <button id="testRunBtn" style="background: #20c997; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                ▶ 登録したブックマークレットをテスト実行
+            </button>
+
+            <!-- テスト用のダミー画像（ファミプリのURLパターンを模したもの） -->
+            <div class="dummy-gallery">
+                <img class="dummy-thumb" src="https://famipri.jp/site/Image/MainPuriGetThumb?Id=eyJpdiI6Ik1ZWnJHRVVjRTdQNWVENitEVklzRVE9PSIsInZhbHVlIjoicXdlVEJZUHowdXFOUlpwZVRJVktCZz09IiwibWFjIjoiNjk4ZjRkNWJmYjk4YmVkODk0MjZhMTg5YWViMmVjZDNlMzcxZjU1YzE1NDI3YTRhNzliYzk1MDIyNGJhMGFjNCJ9" alt="テストプリ1" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'70\' height=\'70\'><rect fill=\'%23fcc\' width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'10\' fill=\'%23333\'>プリ1</text></svg>'">
+                <img class="dummy-thumb" src="https://famipri.jp/site/Image/MainPuriGetThumb?Id=dummy_id_sample_2" alt="テストプリ2" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'70\' height=\'70\'><rect fill=\'%23cfc\' width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'10\' fill=\'%23333\'>プリ2</text></svg>'">
+                <img class="dummy-thumb" src="https://famipri.jp/site/Image/MainPuriGetThumb?Id=dummy_id_sample_3" alt="テストプリ3" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'70\' height=\'70\'><rect fill=\'%23ccf\' width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'10\' fill=\'%23333\'>プリ3</text></svg>'">
+            </div>
+            <p style="font-size: 12px; color: #868e96; margin-top: 8px; margin-bottom: 0;">
+                ※テスト環境では実際の画像サーバーへのアクセスが制限される場合がありますが、UIの動作（検出・進行表示）が確認できます。
+            </p>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">✅ コードをクリップボードにコピーしました！</div>
+
+<script>
+    const code = document.getElementById('codeBox').textContent.trim();
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
+    const testBtn = document.getElementById('testRunBtn');
+
+    copyBtn.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(code);
+            showToast('✅ コードをクリップボードにコピーしました！');
+            copyBtn.classList.add('copied');
+            copyBtn.textContent = '✅ コピー完了！';
+            setTimeout(() => {
+                copyBtn.classList.remove('copied');
+                copyBtn.innerHTML = '📋 ブックマークレットコードをコピー';
+            }, 3000);
+        } catch (e) {
+            // クリップボードAPI失敗時のフォールバック
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('✅ コードをクリップボードにコピーしました！');
+        }
+    };
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    testBtn.onclick = () => {
+        // ブックマークレットを直接実行
+        try {
+            const rawJs = decodeURI(code.replace(/^javascript:/, ''));
+            const fn = new Function(rawJs);
+            fn();
+        } catch (err) {
+            console.error(err);
+            alert('テスト実行エラー: ' + err.message);
+        }
+    };
+</script>
+</body>
+</html>

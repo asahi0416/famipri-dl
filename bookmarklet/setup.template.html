@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ファミプリ一括保存 - ブックマークレット登録案内</title>
+    <style>
+        :root {
+            --primary: #ff2a6d;
+            --primary-gradient: linear-gradient(135deg, #ff5e98 0%, #ff2a6d 100%);
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #212529;
+            --text-sub: #6c757d;
+            --border: #e9ecef;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #212529;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            font-size: 14.5px;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #343a40;
+        }
+
+        /* ドラッグ＆ドロップボタン */
+        .bookmarklet-btn-wrap {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .bookmarklet-drag-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-gradient);
+            color: #ffffff !important;
+            padding: 14px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 16px rgba(255, 42, 109, 0.35);
+            cursor: move;
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .bookmarklet-drag-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 42, 109, 0.45);
+        }
+
+        .copy-box {
+            position: relative;
+            background: #212529;
+            color: #f8f9fa;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 12px;
+            font-family: monospace;
+            word-break: break-all;
+            max-height: 90px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .copy-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            background: #0d6efd;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #0b5ed7;
+        }
+
+        .copy-btn.copied {
+            background: #198754;
+        }
+
+        /* 手順リスト */
+        .steps {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .steps li {
+            margin-bottom: 12px;
+            font-size: 14.5px;
+        }
+
+        .steps li:last-child {
+            margin-bottom: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            margin-right: 6px;
+        }
+
+        .badge-pc { background: #e7f5ff; color: #1971c2; }
+        .badge-sp { background: #fff4e6; color: #d9480f; }
+
+        /* テストセクション */
+        .test-box {
+            border: 2px dashed #ced4da;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            background: #fafafa;
+        }
+
+        .dummy-gallery {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .dummy-thumb {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            object-fit: cover;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(33, 37, 41, 0.95);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+            opacity: 0;
+            z-index: 999999;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1><span>📸</span> ファミプリ一括保存</h1>
+        <p>アルバム内のサムネイルを高画質URLへ変換して一括ダウンロードするブックマークレットです</p>
+    </div>
+
+    <!-- 1. PCブラウザ（Chrome / Edge 等）での登録 -->
+    <div class="card">
+        <h2><span class="badge badge-pc">PC</span> パソコンでの登録方法（超かんたん）</h2>
+        <p style="font-size: 14px; color: var(--text-sub);">
+            ブラウザのブックマークバーが表示されている状態で、下のピンクのボタンを<strong>ブックマークバーへドラッグ＆ドロップ</strong>してください。
+        </p>
+
+        <div class="bookmarklet-btn-wrap">
+            <a href="BOOKMARKLET_CODE_PLACEHOLDER" class="bookmarklet-drag-btn" onclick="alert('このボタンをブックマークバーにドラッグ＆ドロップしてください！\n\nスマホの場合は下の「スマートフォンでの登録方法」をご覧ください。'); return false;">
+                📸 ファミプリ一括保存
+            </a>
+        </div>
+        <p style="font-size: 12.5px; text-align: center; color: #868e96; margin: 0;">
+            ※ブックマークバーが表示されていない場合は <code>Ctrl + Shift + B</code>（Macは <code>Cmd + Shift + B</code>）を押すと表示されます。
+        </p>
+    </div>
+
+    <!-- 2. スマホ（iPhone Safari / Android Chrome）での登録 -->
+    <div class="card">
+        <h2><span class="badge badge-sp">スマホ</span> iPhone / Androidでの登録方法</h2>
+        <p style="font-size: 14px; color: var(--text-sub); margin-bottom: 14px;">
+            スマホのブックマーク機能に以下のコードを登録します。
+        </p>
+
+        <button id="copyBtn" class="copy-btn">
+            📋 ブックマークレットコードをコピー
+        </button>
+
+        <div class="copy-box" id="codeBox" style="margin-top: 10px;">
+BOOKMARKLET_CODE_PLACEHOLDER
+        </div>
+
+        <h3 style="font-size: 15px; margin-top: 20px; margin-bottom: 8px;">📱 iPhone (Safari) の場合の手順</h3>
+        <ol class="steps">
+            <li>上の青いボタンをタップして<strong>コードをコピー</strong>します。</li>
+            <li>この画面のまま、画面下の共有アイコン（四角から矢印が出ているマーク）を押し、<strong>「ブックマークを追加」</strong>をタップして適当な名前（例:「ファミプリ保存」）で保存します。</li>
+            <li>ブックマーク一覧（本のアイコン）を開き、右下の<strong>「編集」</strong>を押して、今作ったブックマークをタップします。</li>
+            <li>URL欄に入っているアドレスを全削除し、<strong>コピーしたコードを貼り付けて完了</strong>です！</li>
+        </ol>
+
+        <h3 style="font-size: 15px; margin-top: 20px; margin-bottom: 8px;">🤖 Android (Chrome) の場合の手順</h3>
+        <ol class="steps">
+            <li>上の青いボタンをタップして<strong>コードをコピー</strong>します。</li>
+            <li>右上の「︙」メニューから<strong>「☆（ブックマーク）」</strong>をタップして登録します。</li>
+            <li>もう一度「︙」メニューから「ブックマーク」を開き、登録されたブックマークの「︙」→<strong>「編集」</strong>をタップします。</li>
+            <li>URL欄に入っているアドレスを消し、<strong>コピーしたコードを貼り付けて完了</strong>です！</li>
+            <li style="color: #c92a2a; font-size: 13px;">※Android Chromeで実行する際は、ファミプリのページを開いた状態で<strong>アドレスバーにブックマーク名（「ファミプリ保存」等）を入力して、候補に出てくるブックマークをタップ</strong>すると実行できます。</li>
+        </ol>
+    </div>
+
+    <!-- 3. 実際の使い方 -->
+    <div class="card">
+        <h2>💡 使い方</h2>
+        <ol class="steps">
+            <li>ブラウザでファミプリのアルバムページ（<code>https://famipri.jp/site/MyPage/Album</code>）を開き、ログインします。</li>
+            <li>登録したブックマーク「<strong>📸 ファミプリ一括保存</strong>」を押します。</li>
+            <li>画面下に保存パネルが表示されるので、「<strong>📦 まとめてZIPで保存</strong>」をタップすると、高画質画像が1つのZIPにまとまってダウンロードされます！</li>
+        </ol>
+    </div>
+
+    <!-- 4. この場で動作テスト -->
+    <div class="card">
+        <h2>🧪 この場で動作テスト</h2>
+        <p style="font-size: 14px; color: var(--text-sub);">
+            下のダミーサムネイルを使って、ブックマークレットがどのように動くか今すぐテストできます。
+        </p>
+
+        <div class="test-box">
+            <button id="testRunBtn" style="background: #20c997; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                ▶ 登録したブックマークレットをテスト実行
+            </button>
+
+            <!-- テスト用のダミー画像（ファミプリのURLパターンを模したもの） -->
+            <div class="dummy-gallery">
+                <img class="dummy-thumb" src="https://famipri.jp/site/Image/MainPuriGetThumb?Id=eyJpdiI6Ik1ZWnJHRVVjRTdQNWVENitEVklzRVE9PSIsInZhbHVlIjoicXdlVEJZUHowdXFOUlpwZVRJVktCZz09IiwibWFjIjoiNjk4ZjRkNWJmYjk4YmVkODk0MjZhMTg5YWViMmVjZDNlMzcxZjU1YzE1NDI3YTRhNzliYzk1MDIyNGJhMGFjNCJ9" alt="テストプリ1" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'70\' height=\'70\'><rect fill=\'%23fcc\' width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'10\' fill=\'%23333\'>プリ1</text></svg>'">
+                <img class="dummy-thumb" src="https://famipri.jp/site/Image/MainPuriGetThumb?Id=dummy_id_sample_2" alt="テストプリ2" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'70\' height=\'70\'><rect fill=\'%23cfc\' width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'10\' fill=\'%23333\'>プリ2</text></svg>'">
+                <img class="dummy-thumb" src="https://famipri.jp/site/Image/MainPuriGetThumb?Id=dummy_id_sample_3" alt="テストプリ3" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'70\' height=\'70\'><rect fill=\'%23ccf\' width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'10\' fill=\'%23333\'>プリ3</text></svg>'">
+            </div>
+            <p style="font-size: 12px; color: #868e96; margin-top: 8px; margin-bottom: 0;">
+                ※テスト環境では実際の画像サーバーへのアクセスが制限される場合がありますが、UIの動作（検出・進行表示）が確認できます。
+            </p>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast">✅ コードをクリップボードにコピーしました！</div>
+
+<script>
+    const code = document.getElementById('codeBox').textContent.trim();
+    const copyBtn = document.getElementById('copyBtn');
+    const toast = document.getElementById('toast');
+    const testBtn = document.getElementById('testRunBtn');
+
+    copyBtn.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(code);
+            showToast('✅ コードをクリップボードにコピーしました！');
+            copyBtn.classList.add('copied');
+            copyBtn.textContent = '✅ コピー完了！';
+            setTimeout(() => {
+                copyBtn.classList.remove('copied');
+                copyBtn.innerHTML = '📋 ブックマークレットコードをコピー';
+            }, 3000);
+        } catch (e) {
+            // クリップボードAPI失敗時のフォールバック
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('✅ コードをクリップボードにコピーしました！');
+        }
+    };
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    testBtn.onclick = () => {
+        // ブックマークレットを直接実行
+        try {
+            const rawJs = decodeURI(code.replace(/^javascript:/, ''));
+            const fn = new Function(rawJs);
+            fn();
+        } catch (err) {
+            console.error(err);
+            alert('テスト実行エラー: ' + err.message);
+        }
+    };
+</script>
+</body>
+</html>

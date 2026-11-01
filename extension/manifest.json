@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "ファミプリ画像一括ダウンローダー",
+  "version": "1.0.0",
+  "description": "famipri.jp のアルバムから高画質プリ画像を一括検出してZIPまたは個別ダウンロードします。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://famipri.jp/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ファミプリ一括保存",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
